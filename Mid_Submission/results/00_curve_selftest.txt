@@ -1,0 +1,2 @@
+  [ok] secp160r1 (80-bit security) arithmetic verified
+  [ok] secp256r1 (128-bit security) arithmetic verified

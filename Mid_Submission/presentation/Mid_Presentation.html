@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ECLAS Examined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,wght@1,300;1,400&display=swap">
+<style>
+/* Layout concept: a single-slide stage on paper white, with a fixed left rail
+   carrying the section eyebrow and slide number. Three typographic voices,
+   which is the one device this subject supplies: sans for our own text,
+   serif italic for anything quoted from the paper, mono for anything a
+   machine produced (equations, operation counters, terminal output).
+   Light-committed: the neutral carries a slight cool bias toward the teal
+   used for the paper's own figures. */
+:root{
+  --ground:#f6f7f8;         /* cool paper white, biased toward the teal accent */
+  --panel:#ffffff;
+  --panel-2:#eceff1;
+  --line:#d7dde0;
+  --line-soft:#e6eaec;
+  --fg:#16212a;             /* ink, blue-black */
+  --fg-dim:#4d5c66;
+  --fg-faint:#7b8992;
+  --brass:#8a6d1f;          /* section marks and our own findings */
+  --crimson:#b03a2e;        /* verdict: breaks */
+  --teal:#2d6e6e;           /* the paper's own claims and figures */
+  --teal-soft:#5d9292;
+  --green:#4a7a35;          /* verdict: holds */
+  --term-bg:#13202a;        /* machine output keeps its own dark ground */
+  --term-fg:#dfe6e9;
+  /* One type unit, tied to the 16:9 stage: grows with width, but viewport
+     height caps it so a 720p projector never pushes a slide into scrolling. */
+  --s:min(1vw,1.75vh);
+  --font-ui:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-quote:"Newsreader",Georgia,"Times New Roman",serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ground);color:var(--fg);
+  font-family:var(--font-ui);font-size:clamp(13px,calc(1.35*var(--s)),22px);line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+img{max-width:100%}
+[hidden]{display:none!important}
+
+/* ---------- stage ---------- */
+.deck{position:relative;height:100%;width:100%;overflow:hidden}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:clamp(18px,2.9vw,44px);padding-left:clamp(18px,6vw,100px);
+  padding-bottom:calc(clamp(14px,2vw,26px) + 50px + env(safe-area-inset-bottom,0px));
+  overflow-y:auto;overflow-x:hidden;
+}
+.slide.on{animation:rise .32s cubic-bezier(.22,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* ---------- left rail ---------- */
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:clamp(0px,5.2vw,80px);
+  border-right:1px solid var(--line-soft);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding-block:clamp(14px,2.2vw,28px);pointer-events:none;z-index:5;
+}
+.rail-eyebrow{
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--fg-faint);white-space:nowrap;max-height:58vh;overflow:hidden;
+}
+.rail-num{font-family:var(--font-mono);font-size:11px;color:var(--fg-faint);font-variant-numeric:tabular-nums}
+@media (max-width:760px){.rail{display:none}.slide{padding-left:clamp(18px,5vw,40px)}}
+
+/* Short viewports (720p projectors): tighten the vertical rhythm so the
+   densest slides still fit without scrolling. */
+@media (max-height:780px) and (min-width:761px){
+  .slide{padding-top:clamp(14px,2vw,28px)}
+  .slide-body{gap:clamp(.5rem,1vw,.85rem)}
+  .sub{margin-bottom:.75rem}
+  .eyebrow{margin-bottom:.5rem}
+}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-size:clamp(10px,calc(1.05*var(--s)),19px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--brass);margin-bottom:.7rem;
+}
+h1{
+  font-weight:800;line-height:.94;letter-spacing:-.025em;
+  font-size:clamp(2.5rem,calc(6.6*var(--s)),6.2rem);margin:0;text-wrap:balance;
+}
+h2{
+  font-weight:700;line-height:1.08;letter-spacing:-.018em;
+  font-size:clamp(1.4rem,calc(3.1*var(--s)),2.9rem);margin:0 0 .4rem;text-wrap:balance;max-width:34ch;
+}
+.sub{color:var(--fg-dim);font-size:clamp(14px,calc(1.7*var(--s)),30px);max-width:60ch;margin:0 0 1.1rem;text-wrap:balance}
+.slide-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(.7rem,1.4vw,1.15rem);justify-content:center}
+p{margin:0}
+strong,b{font-weight:700;color:var(--fg)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.quote{font-family:var(--font-quote);font-style:italic;font-size:clamp(15px,calc(1.7*var(--s)),30px);line-height:1.45;color:var(--fg)}
+.attrib{font-size:clamp(10px,calc(1.05*var(--s)),19px);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);font-weight:600}
+
+/* ---------- primitives ---------- */
+.grid{display:grid;gap:clamp(.6rem,1.1vw,.95rem);min-width:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:3px;
+  padding:clamp(.7rem,1.1vw,1rem);min-width:0;display:flex;flex-direction:column;gap:.35rem;
+}
+.card-k{font-family:var(--font-mono);font-size:clamp(10.5px,calc(1.05*var(--s)),19px);font-weight:600;letter-spacing:.06em;color:var(--brass)}
+.card-t{font-weight:700;font-size:clamp(14px,calc(1.7*var(--s)),30px);line-height:1.25}
+.card-d{color:var(--fg-dim);font-size:clamp(13px,calc(1.38*var(--s)),25px);line-height:1.42}
+
+/* The method genuinely is a sequence, so the numbering is information. */
+.steps{display:flex;flex-direction:column;gap:.45rem}
+.step{display:flex;gap:.9rem;align-items:baseline;border-bottom:1px solid var(--line-soft);padding-bottom:.45rem}
+.step:last-child{border-bottom:0;padding-bottom:0}
+.step-n{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--brass);flex:0 0 1.6rem;font-variant-numeric:tabular-nums;font-size:clamp(12px,calc(1.18*var(--s)),20px)}
+.step-x{min-width:0;font-size:clamp(13.5px,calc(1.43*var(--s)),26px);line-height:1.42;color:var(--fg-dim)}
+
+.eq{
+  font-family:var(--font-mono);background:var(--panel);border:1px solid var(--line);
+  border-left:2px solid var(--brass);border-radius:3px;
+  padding:clamp(.65rem,1.1vw,.95rem);overflow-x:auto;
+  font-size:clamp(12.5px,calc(1.32*var(--s)),23px);line-height:1.7;white-space:pre;
+}
+.eq .hot{color:var(--crimson);font-weight:600}
+.eq .cool{color:var(--teal);font-weight:600}
+.eq .cmt{color:var(--fg-faint)}
+.eq-label{font-size:clamp(10px,calc(1.05*var(--s)),19px);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);font-weight:600;margin-bottom:.4rem}
+
+.chip{
+  display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);
+  font-size:clamp(9.5px,calc(.9*var(--s)),14px);font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:.18rem .45rem;border-radius:2px;border:1px solid;white-space:nowrap;
+}
+.chip.broke{color:#8f2e24;border-color:#e2b6b0;background:#fbeeec}
+.chip.ok{color:#3d6629;border-color:#bcd3ae;background:#f0f6ec}
+.chip.claim{color:#255c5c;border-color:#aecccc;background:#ecf4f4}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:3px;min-width:0;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:clamp(13px,calc(1.32*var(--s)),24px)}
+th,td{text-align:left;padding:.42rem .65rem;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{
+  background:var(--panel-2);font-size:clamp(9.5px,calc(.92*var(--s)),14px);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg-dim);font-weight:700;white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.feat{font-weight:600}
+.was{color:var(--teal)}
+.now{color:var(--crimson);font-weight:600}
+.now.hold{color:var(--green)}
+
+.term{
+  background:var(--term-bg);color:var(--term-fg);border:1px solid #0d1820;border-radius:3px;
+  font-family:var(--font-mono);font-size:clamp(11.5px,calc(1.24*var(--s)),22px);line-height:1.66;
+  padding:clamp(.7rem,1.2vw,1rem);overflow-x:auto;white-space:pre;min-width:0;
+}
+.term .pr{color:#7fb86a}
+.term .br{color:#e2705f;font-weight:600}
+.term .nt{color:#7d909b}
+.term .hl{color:#e0b64a}
+
+.title-slide{justify-content:center}
+.kicker{font-family:var(--font-mono);font-size:clamp(11px,calc(1.08*var(--s)),19px);letter-spacing:.3em;text-transform:uppercase;color:var(--crimson);font-weight:600;margin-bottom:.7rem}
+.title-rule{height:1px;background:var(--line);margin:clamp(1.1rem,2.2vw,1.9rem) 0;max-width:720px}
+.title-meta{display:flex;flex-wrap:wrap;gap:.9rem clamp(1rem,3vw,2.6rem);font-size:clamp(13px,calc(1.32*var(--s)),24px);color:var(--fg-dim)}
+.title-meta .mk{display:block;font-size:clamp(9.5px,calc(.9*var(--s)),14px);letter-spacing:.18em;text-transform:uppercase;color:var(--fg-faint);font-weight:700;margin-bottom:.2rem}
+.team{display:flex;flex-wrap:wrap;gap:.6rem clamp(1.2rem,3.4vw,3rem);margin-top:clamp(.9rem,1.8vw,1.5rem);padding-top:clamp(.75rem,1.5vw,1.15rem);border-top:1px solid var(--line)}
+.team>div{display:flex;flex-direction:column;gap:.12rem;min-width:0}
+.team b{font-size:clamp(13px,calc(1.3*var(--s)),20px);font-weight:700;line-height:1.2;color:var(--fg)}
+.team span{font-family:var(--font-mono);font-size:clamp(11px,calc(1.06*var(--s)),16px);color:var(--fg-faint);font-variant-numeric:tabular-nums}
+.team-mk{flex:0 0 100%;font-size:clamp(9.5px,calc(.9*var(--s)),14px);letter-spacing:.18em;text-transform:uppercase;color:var(--fg-faint);font-weight:700;margin-bottom:-.15rem}
+
+.note{
+  border-top:1px solid var(--line);padding-top:.7rem;color:var(--fg-dim);
+  font-size:clamp(13px,calc(1.38*var(--s)),25px);line-height:1.48;max-width:88ch;
+}
+.chart{width:100%;max-width:100%;height:auto;display:block}
+
+/* compact two-column key/value list, used on the reproduce slide */
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem 1.4rem;min-width:0}
+.files div{display:flex;gap:.6rem;align-items:baseline;border-bottom:1px solid var(--line-soft);padding-bottom:.28rem;min-width:0}
+.files b{font-family:var(--font-mono);font-size:clamp(12.5px,calc(1.28*var(--s)),23px);font-weight:600;color:var(--brass);flex:0 0 8.4rem}
+.files span{color:var(--fg-dim);font-size:clamp(13px,calc(1.36*var(--s)),24px);min-width:0}
+@media (max-width:700px){.files{grid-template-columns:minmax(0,1fr)}.files b{flex-basis:6.8rem}}
+
+/* Denser than cards for a list of short findings: a rule instead of a box,
+   which buys back the vertical space the card padding costs. */
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem clamp(.9rem,1.8vw,1.6rem);min-width:0}
+.mini>div{border-top:1px solid var(--line);padding-top:.4rem;min-width:0}
+.mini b{display:block;font-size:clamp(12.5px,calc(1.32*var(--s)),24px);font-weight:700;line-height:1.2;margin-bottom:.15rem}
+.mini span{color:var(--fg-dim);font-size:clamp(12px,calc(1.24*var(--s)),22px);line-height:1.38}
+@media (max-width:900px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.mini{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- chrome ---------- */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:6;
+  display:flex;align-items:center;gap:.9rem;
+  padding:.45rem clamp(12px,2.4vw,22px);
+  padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px));
+  background:#f6f7f8f2;border-top:1px solid var(--line);
+}
+.prog{flex:1;height:2px;background:var(--line);min-width:0}
+.prog i{display:block;height:100%;background:var(--brass);transition:width .3s ease}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+.btn{
+  font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--panel);color:var(--fg-dim);border:1px solid var(--line);
+  border-radius:2px;padding:.28rem .58rem;cursor:pointer;
+}
+.btn:hover{color:var(--fg);border-color:var(--fg-faint)}
+.btn:focus-visible,.ov-item:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.count{font-family:var(--font-mono);font-size:12px;color:var(--fg-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.ov{position:fixed;inset:0;z-index:20;background:var(--ground);padding:clamp(16px,3vw,40px);overflow-y:auto}
+.ov h3{margin:0 0 1.1rem;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-faint)}
+.ov-grid{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.ov-item{
+  text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:3px;
+  padding:.7rem;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:.3rem;
+}
+.ov-item:hover{border-color:var(--brass)}
+.ov-n{font-family:var(--font-mono);font-size:10px;color:var(--fg-faint)}
+.ov-n.on-now{color:var(--brass)}
+.ov-t{font-weight:700;font-size:.95rem;line-height:1.25}
+</style>
+</head>
+<body>
+
+<div class="rail" aria-hidden="true">
+  <div class="rail-eyebrow" id="railEyebrow"></div>
+  <div class="rail-num" id="railNum"></div>
+</div>
+
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide title-slide" data-eyebrow="Topic 6" data-title="Title">
+  <div class="kicker">Cryptanalysis and repair</div>
+  <h1>ECLAS</h1>
+  <div class="title-rule"></div>
+  <p class="sub">A certificate-less aggregate signature scheme for vehicular smart grids.
+  What it gets right, where one binding is missing, and what that costs.</p>
+  <div class="title-meta">
+    <div><span class="mk">Paper</span>Vallent, Hanyurwimfura, Mikeka &middot; <span class="mono">Sensors</span> 21(9):2900, 2021</div>
+    <div><span class="mk">Submission</span>Mid-semester, Research in Information Security</div>
+  </div>
+  <div class="team">
+    <div class="team-mk">Team</div>
+    <div><b>Parv Shah</b></div>
+    <div><b>Jewel Joseph</b></div>
+    <div><b>Shubham Kumar</b></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-eyebrow="The paper" data-title="Four claims">
+  <div>
+    <div class="eyebrow">Four claims</div>
+    <h2>What the paper sets out to do</h2>
+    <p class="sub">An ECC-based scheme for VANETs joined to a smart grid.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g4">
+      <div class="card"><span class="card-k">01</span><span class="card-t">Conditional privacy</span>
+        <span class="card-d">Time-limited pseudo-identities. Anonymous to everyone, reversible by the tracing authority alone.</span></div>
+      <div class="card"><span class="card-k">02</span><span class="card-t">No key escrow</span>
+        <span class="card-d">The vehicle adds a secret value the KGC never sees, so the KGC cannot sign on its behalf.</span></div>
+      <div class="card"><span class="card-k">03</span><span class="card-t">No pairings</span>
+        <span class="card-d">Elliptic curve operations only, with no bilinear pairing and no map-to-point hash.</span></div>
+      <div class="card"><span class="card-k">04</span><span class="card-t">Best-in-class speed</span>
+        <span class="card-d"><span class="mono">0.8841&nbsp;ms</span> to sign and <span class="mono">0.8841&nbsp;ms</span> to verify, faster than the five schemes it compares against.</span></div>
+    </div>
+    <div class="note">
+      <b>Table 2 marks all six security features satisfied.</b>
+      <div style="display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0 .7rem">
+        <span class="chip claim">SF-1 authentication</span><span class="chip claim">SF-2 anonymity</span>
+        <span class="chip claim">SF-3 traceability</span><span class="chip claim">SF-4 unlinkability</span>
+        <span class="chip claim">SF-5 no escrow</span><span class="chip claim">SF-6 attacks</span>
+      </div>
+      Our job was to test each claim rather than take it on trust. Three of the four survive in some
+      form, and the architecture behind them is sound.
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-eyebrow="Credit" data-title="What it gets right">
+  <div>
+    <div class="eyebrow">Credit where it is due</div>
+    <h2>What this paper gets right</h2>
+  </div>
+  <div class="slide-body">
+    <div class="grid g2">
+      <div class="card"><span class="card-k">The framing</span><span class="card-t">Messages that carry money</span>
+        <span class="card-d">Most VANET papers consider safety beacons alone. This one notices that once the network joins a smart grid, the same channel carries electricity trading. Non-repudiation stops being academic &mdash; which is why our attacks matter at all.</span></div>
+      <div class="card"><span class="card-k">The architecture</span><span class="card-t">Splitting the authority in two</span>
+        <span class="card-d">The TRA holds the tracing key, the KGC the issuing key: &ldquo;two mutually exclusive principle parts&rdquo;. Neither alone can both de-anonymise a vehicle and sign for it. A genuine separation of duties, and ECLAS+ keeps it unchanged.</span></div>
+      <div class="card"><span class="card-k">The primitive</span><span class="card-t">Pairing-free, and right to be</span>
+        <span class="card-d">A pairing costs <span class="mono">4.211&nbsp;ms</span> against <span class="mono">0.4420&nbsp;ms</span> for a scalar multiplication, by the paper's own Table 3. The right instinct for an on-board unit &mdash; and our recount confirms it: corrected, ECLAS is the <b>cheapest signer</b> in its own table.</span></div>
+      <div class="card"><span class="card-k">The shape</span><span class="card-t">A repairable design</span>
+        <span class="card-d">The gap is one missing hash input. The key split, the pseudonym lifecycle and the aggregate structure all survive the repair. A scheme fixable without changing its architecture was mostly right to begin with.</span></div>
+    </div>
+    <div class="note">
+      Public key substitution is the recurring failure mode across this whole family of schemes.
+      Our result is an instance of a known pattern, not an isolated lapse.
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-eyebrow="Background" data-title="The one obligation">
+  <div>
+    <div class="eyebrow">The trade-off</div>
+    <h2>Certificate-less cryptography has one obligation</h2>
+    <p class="sub">It buys a real advantage, and it charges one price.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g3">
+      <div class="card"><span class="card-k">PKI</span><span class="card-t">Certificates everywhere</span>
+        <span class="card-d">Every public key carries a certificate. Costly in bandwidth and management effort.</span></div>
+      <div class="card"><span class="card-k">IBC</span><span class="card-t">Identity-based</span>
+        <span class="card-d">No certificates, but the key generation centre knows every private key. This is key escrow.</span></div>
+      <div class="card" style="border-color:#cbb87e"><span class="card-k">CL-PKC</span><span class="card-t">Split the key</span>
+        <span class="card-d">The KGC issues a partial private key, the user adds a secret value. Neither alone can sign, and no certificates travel.</span></div>
+    </div>
+    <div class="note">
+      <b>The price.</b> A certificate-less public key travels with nothing attesting that it belongs
+      to the claimed identity. Defending against an attacker who substitutes one is therefore the
+      defining obligation of the design, formalised as the <b>Type-1 adversary</b>, and getting it
+      right is the hardest part of building a CL-PKC scheme.
+    </div>
+    <div class="card" style="border-left:2px solid var(--teal)">
+      <span class="attrib">The paper, Section 5.2, on the stolen verifier table attack</span>
+      <p class="quote">&ldquo;both the TA side&hellip; and the user side&hellip; do not require a check list.&rdquo;</p>
+      <p class="card-d">Presented as an advantage, and in one sense it is: no verifier table to steal.
+      It also means a verifier accepts whatever public key arrives in the packet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-eyebrow="The scheme" data-title="How ECLAS works">
+  <div>
+    <div class="eyebrow">The scheme</div>
+    <h2>How ECLAS works</h2>
+    <p class="sub">Eight algorithms. These are the three the rest of the talk needs.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g3">
+      <div class="card"><span class="card-k">From the KGC</span>
+        <span class="card-t"><span class="mono">Q_ID</span>, <span class="mono">psk</span></span>
+        <span class="card-d">Derived from the pseudonym. The vehicle checks them against the KGC's public key <span class="mono">Ppub</span>, so they are implicitly certified.</span></div>
+      <div class="card" style="border-left:2px solid var(--crimson)"><span class="card-k">From the vehicle</span>
+        <span class="card-t"><span class="mono">x</span>, &nbsp;<span class="mono">vpk = x*P</span></span>
+        <span class="card-d">Invented by the vehicle itself and broadcast in every message. <b>Nothing certifies it.</b></span></div>
+      <div class="card"><span class="card-k">The signing key</span>
+        <span class="card-t"><span class="mono">sk = x + psk</span></span>
+        <span class="card-d">Neither the KGC nor the vehicle alone can produce it. That is the certificate-less promise from the previous slide.</span></div>
+    </div>
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="eq-label">Sign</div>
+        <div class="eq">pick random r,   R = r*P
+h = H3(M || ID || Q_ID || <span class="hot">vpk</span> || R || t)
+S = h*r + sk
+
+<span class="cmt">broadcast (ID, Q_ID, vpk, M, t, R, S)</span></div>
+      </div>
+      <div>
+        <div class="eq-label">Verify &mdash; equation (6)</div>
+        <div class="eq" style="border-left-color:var(--teal)">h0 = H2(ID || Q_ID)
+
+S*P = h*R + <span class="hot">vpk</span> + Q_ID + h0*Ppub
+
+<span class="cmt">accept if this holds</span></div>
+      </div>
+    </div>
+    <div class="note">
+      Setup, pseudonym issuance, the partial-key check and aggregation fill out the other five
+      algorithms and do not change this picture. <b>Everything that follows turns on that
+      verification equation</b>, so it is worth holding on to.
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-eyebrow="Method" data-title="How we worked">
+  <div>
+    <div class="eyebrow">Five steps</div>
+    <h2>How we worked</h2>
+    <p class="sub">Implement first, attack second, so a finding is the scheme's and not ours.</p>
+  </div>
+  <div class="slide-body">
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><span class="step-x"><b>Formalise.</b> Transcribe all eight algorithms. Record every ambiguity: seven of them, D1 to D7.</span></div>
+      <div class="step"><span class="step-n">2</span><span class="step-x"><b>Implement.</b> Reference implementation, two curves, zero dependencies.</span></div>
+      <div class="step"><span class="step-n">3</span><span class="step-x"><b>Validate.</b> Prove our own code is correct before attacking it. Honest signatures verify, tampering is rejected, tracing works.</span></div>
+      <div class="step"><span class="step-n">4</span><span class="step-x"><b>Attack.</b> Work the algebra of equation (6), then turn each attack into runnable code with a verdict.</span></div>
+      <div class="step"><span class="step-n">5</span><span class="step-x"><b>Instrument.</b> Count operations by executing the code, not by reading the equations.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-eyebrow="Root cause" data-title="The root cause">
+  <div>
+    <div class="eyebrow">Root cause</div>
+    <h2>One term carries the whole result</h2>
+  </div>
+  <div class="slide-body">
+    <div>
+      <div class="eq-label">Verification, equation (6)</div>
+      <div class="eq">S*P  =  h*R  +  <span class="hot">vpk</span> + Q_ID + h0*Ppub          <span class="cmt">h0 = H2(ID || Q_ID)</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><span class="card-t">Nothing certifies <span class="mono">vpk</span></span>
+        <span class="card-d">By design, as Section 5.2 says. A verifier accepts whatever arrives.</span></div>
+      <div class="card"><span class="card-t"><span class="mono">h0</span> does not depend on <span class="mono">vpk</span></span>
+        <span class="card-d"><span class="mono">H2</span> is evaluated on <span class="mono">ID</span> and <span class="mono">Q_ID</span> only.</span></div>
+      <div class="card"><span class="card-t"><span class="mono">vpk</span> has coefficient one</span>
+        <span class="card-d">It is a free additive term in the equation.</span></div>
+    </div>
+    <div>
+      <div class="eq-label">Any one of the three would be harmless. Together they let the attacker choose vpk last</div>
+      <div class="eq"><span class="hot">vpk*</span>  =  w*P - Q_ID - h0*Ppub      <span class="cmt">forcing</span>   <span class="hot">vpk</span> + Q_ID + h0*Ppub  =  w*P</div>
+    </div>
+    <div class="note">
+      Verification collapses to <span class="mono">S*P = h*R + w*P</span>. Set
+      <span class="mono">R = r*P</span> and <span class="mono">S = h*r + w</span>. Accepted.
+      <br><b>No circularity:</b> <span class="mono">vpk*</span> is fixed before
+      <span class="mono">h = H3(&hellip; || vpk* || R || t)</span> is evaluated.
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-eyebrow="Attack A1" data-title="A1 universal forgery">
+  <div>
+    <div class="eyebrow">Attack A1 &middot; universal forgery</div>
+    <h2>The consequence: anyone can forge any message</h2>
+    <p class="sub">An outsider: not registered, no keys of any kind, no hard problem solved.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g2" style="align-items:start">
+      <div class="eq">1.  Invent a pseudo-identity <span class="hot">ID*</span>.
+2.  Pick any point <span class="hot">Q*</span>.  h0 = H2(ID* || Q*).
+3.  Pick random w.
+    <span class="hot">vpk* = w*P - Q* - h0*Ppub</span>.
+4.  Pick random r.  R = r*P.
+5.  h = H3(M* || ID* || Q* || vpk* || R || t*).
+6.  <span class="hot">S = h*r + w mod q</span>.   Broadcast.</div>
+      <div class="eq" style="border-left-color:var(--crimson)"><span class="cmt">why it verifies</span>
+h*R + vpk* + Q* + h0*Ppub
+  = h*r*P + (w*P - Q* - h0*Ppub)
+          + Q* + h0*Ppub
+  = (h*r + w)*P
+  = <span class="hot">S*P</span>
+
+<span class="cmt">equation (6) holds</span></div>
+    </div>
+    <div class="note">
+      <b>Cost: three scalar multiplications</b> (<span class="mono">w*P</span>,
+      <span class="mono">h0*Ppub</span>, <span class="mono">r*P</span>) and two hashes, measured at
+      about <span class="mono">13&nbsp;ms</span> in unoptimised Python and microseconds in C.
+      Message authentication, non-repudiation and Sybil resistance fail together, and the forged
+      identity is untraceable because the TRA never issued it.
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-eyebrow="Live" data-title="It runs">
+  <div>
+    <div class="eyebrow">Live</div>
+    <h2>It runs</h2>
+    <p class="sub">Not a paper argument. Code, with a verdict, that reproduces on every run.</p>
+  </div>
+  <div class="slide-body">
+    <div class="term"><span class="pr">$</span> python3 attacks.py
+
+<span class="br">[BROKEN]</span>  A1   Universal forgery by public key substitution
+<span class="br">[BROKEN]</span>  A2   Targeted impersonation of an existing vehicle
+<span class="br">[BROKEN]</span>  A3   Pseudo-identity binding failure
+<span class="br">[BROKEN]</span>  A4   Unlinkability failure
+<span class="br">[BROKEN]</span>  A5   Aggregate coalition forgery
+
+<span class="hl">5 of 5 attacks succeeded.</span></div>
+    <div class="note">
+      Each attack prints its own verdict, the security feature it violates and the evidence behind
+      it. The committed output in <span class="mono">results/02_attacks.txt</span> is what a fresh run
+      reproduces, and every finding is pinned as a unit test so it cannot quietly stop being true.
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-eyebrow="Attacks" data-title="A2 to A5">
+  <div>
+    <div class="eyebrow">A2 to A5</div>
+    <h2>The other four</h2>
+    <p class="sub">All five trace back to the same missing binding.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g2">
+      <div class="card"><span class="card-k">A2 &nbsp;<span class="chip broke">breaks</span></span>
+        <span class="card-t">Targeted impersonation</span>
+        <span class="card-d">Reuse the victim's broadcast <span class="mono">ID</span> and <span class="mono">Q_ID</span>, substitute only <span class="mono">vpk</span>. Our run produces an accepted vehicle-to-grid payment that the TRA traces to the victim, <span class="mono">MH12AB1234</span>. Money moves, blame lands elsewhere.</span></div>
+      <div class="card"><span class="card-k">A3 &nbsp;<span class="chip broke">breaks</span></span>
+        <span class="card-t">The pseudonym binds nothing</span>
+        <span class="card-d"><span class="mono">beta*PID1 = k*Tpub</span>, and <span class="mono">k</span> is the vehicle's own, so the mask Section 5.2 treats as a TRA secret is one the vehicle recomputes. <span class="mono">k</span> is a de-anonymisation trapdoor sitting in every on-board unit.</span></div>
+      <div class="card"><span class="card-k">A4 &nbsp;<span class="chip broke">breaks</span></span>
+        <span class="card-t">Unlinkability fails</span>
+        <span class="card-d"><span class="mono">x</span> is generated once per vehicle and <span class="mono">vpk</span> rides in every message. 100 messages, 20 pseudonyms, 5 vehicles: clustering on <span class="mono">vpk</span> alone recovers exactly 5 groups, with no errors, no keys and no computation.</span></div>
+      <div class="card"><span class="card-k">A5 &nbsp;<span class="chip broke">breaks</span></span>
+        <span class="card-t">The aggregate is forgeable</span>
+        <span class="card-d">Only the sum of the <span class="mono">S_i</span> is checked, so one participant choosing <span class="mono">vpk_2 = w*P - A_1 - Q_2 - h_20*Ppub</span> cancels an honest vehicle's term out of the sum. The RSU accepts an aggregate carrying that vehicle's genuine keys beside a message it never signed.</span></div>
+    </div>
+    <div class="note">
+      A5 is the one the paper's own tools could not have caught: Theorems 1 and 2 cover individual
+      signatures only, so aggregate unforgeability was asserted rather than proved.
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-eyebrow="Verdict" data-title="Table 2 corrected">
+  <div>
+    <div class="eyebrow">Verdict</div>
+    <h2>The paper's Table 2, re-tested</h2>
+    <p class="sub">Every row we were able to test, with the evidence behind each verdict.</p>
+  </div>
+  <div class="slide-body">
+    <div class="tw">
+      <table>
+        <thead><tr><th>Security feature</th><th>Paper</th><th>This work</th><th class="num">Evidence</th></tr></thead>
+        <tbody>
+          <tr><td class="feat">SF-1 &nbsp;Integrity and authentication</td><td class="was">satisfied</td><td class="now">not satisfied</td><td class="num">A1</td></tr>
+          <tr><td class="feat">SF-2 &nbsp;Anonymity</td><td class="was">satisfied</td><td class="now hold">holds against a passive outsider</td><td class="num">see SF-4</td></tr>
+          <tr><td class="feat">SF-3 &nbsp;Traceability and revocability</td><td class="was">satisfied</td><td class="now">not satisfied</td><td class="num">A1, A2, A3</td></tr>
+          <tr><td class="feat">SF-4 &nbsp;Unlinkability</td><td class="was">satisfied</td><td class="now">not satisfied</td><td class="num">A4</td></tr>
+          <tr><td class="feat">SF-5 &nbsp;No key escrow</td><td class="was">satisfied</td><td class="now hold">literally true</td><td class="num">A1</td></tr>
+          <tr><td class="feat">SF-6 &nbsp;Resistance to common attacks</td><td class="was">satisfied</td><td class="now">not satisfied</td><td class="num">A1, A2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>On SF-5 we are being precise rather than harsh.</b> The KGC genuinely cannot compute
+      <span class="mono">sk = x + psk</span> without <span class="mono">x</span>, so the paper's
+      claim is literally correct and the mechanism behind it is sound. What A1 shows is that escrow
+      resistance stops being <i>useful</i> when a cheaper path to the same outcome exists. Close the
+      binding and SF-5 becomes meaningful again, which is exactly what ECLAS+ does.
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-eyebrow="The proof" data-title="Where the proof breaks">
+  <div>
+    <div class="eyebrow">Where it breaks</div>
+    <h2>Why the proof did not catch it</h2>
+    <p class="sub">The scheme is broken, so Theorems 1 and 2 must be unsound. We locate the step.</p>
+  </div>
+  <div class="slide-body">
+    <div class="card" style="border-left:2px solid var(--crimson)">
+      <span class="attrib">The Type-1 public-key-replacement oracle</span>
+      <p class="quote">&ldquo;When A1 executes the query with (ID, pk&prime;), where Q&prime;_ID = d&prime;.P,
+      vpk&prime;_i = x&prime;_i.P &hellip; then F sets &hellip; x_i = x&prime;_i.&rdquo;</p>
+      <p class="card-d">The simulator is handed the <b>discrete logarithm</b> of the substituted key.
+      A real Type-1 adversary is under no such obligation: replacing a public key means supplying a
+      group element, not that element and its discrete logarithm. Our A1 attacker never learns
+      <span class="mono">dlog(vpk*)</span>, because the forgery is built from <span class="mono">w</span>.
+      <b>This single modelling choice is the whole of the gap</b>, and it is the step that most often
+      goes wrong in CL-PKC proofs.</p>
+    </div>
+    <div>
+      <div class="eq-label">Five further defects in the same proof</div>
+      <div class="mini">
+        <div><b>Theorem 2 mixes three problems</b><span>Stated under ECDL, sets up something it calls ECCDH that is not one, then concludes with ECDL.</span></div>
+        <div><b>The Create oracle has a sign error</b><span>Sets <span class="mono">Q_ID = a*Ppub + b*P</span> where its own check requires <span class="mono">b*P - a*Ppub</span>.</span></div>
+        <div><b>The signing simulation is distinguishable</b><span>Sets <span class="mono">R = P</span> every query, so <span class="mono">r = 1</span> always. Real signatures randomise <span class="mono">R</span>.</span></div>
+        <div><b><span class="mono">H1</span> is never modelled</b><span>Absent from the adversary's parameters and given no oracle, so anonymity is never proved.</span></div>
+        <div><b>Equation (13) omits the forking factor</b><span>Extraction needs rewinding to two forgeries on one <span class="mono">R</span>; the bound has no forking term.</span></div>
+        <div><b>And structurally</b><span>The adversary model is imported from a key-agreement paper, so no unforgeability game for an aggregate is ever stated.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-eyebrow="Performance" data-title="The claim recounted">
+  <div>
+    <div class="eyebrow">Recounted</div>
+    <h2>The efficiency claim, recounted</h2>
+    <p class="sub">Operation counts read out of an instrumented execution, not counted by hand.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g2" style="align-items:start">
+      <div>
+        <div class="eq" style="border-left-color:var(--teal)"><span class="cmt">instrumented counts</span>
+sign         Te.m 1,  Th 1
+individual   Te.m 3,  Te.a 3,  Th 2
+aggregate    (2n+1)Te.m
+             + (4n-1)Te.a + 2nTh</div>
+        <div class="note" style="border-top:0;padding-top:.8rem">
+          Equation (6) performs <b>three</b> scalar multiplications:
+          <span class="mono">S*P</span>, <span class="mono">h*R</span> and
+          <span class="mono">h0*Ppub</span>, plus three point additions and two hashes.
+          Table 4 charges two scalar multiplications and one hash.
+        </div>
+      </div>
+      <div>
+        <div class="eq-label">Individual verification, milliseconds</div>
+        <svg class="chart" viewBox="0 0 440 182" role="img"
+             aria-label="Individual verification cost. ECLAS as claimed 0.8841 ms. Kamil et al. 0.8859 ms. ECLAS recounted 1.3316 ms.">
+          <g stroke="#d7dde0" stroke-width="1">
+            <line x1="132" y1="16" x2="132" y2="140"/>
+            <line x1="228" y1="16" x2="228" y2="140"/>
+            <line x1="324" y1="16" x2="324" y2="140"/>
+            <line x1="420" y1="16" x2="420" y2="140"/>
+          </g>
+          <g fill="#7b8992" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="middle">
+            <text x="132" y="153">0</text><text x="228" y="153">0.5</text>
+            <text x="324" y="153">1.0</text><text x="420" y="153">1.5</text>
+            <text x="276" y="172">milliseconds</text>
+          </g>
+          <g font-family="Archivo, sans-serif" font-size="10" fill="#4d5c66" text-anchor="end">
+            <text x="124" y="35">ECLAS, as claimed</text>
+            <text x="124" y="74">Kamil et al. [23]</text>
+            <text x="124" y="113">ECLAS, recounted</text>
+          </g>
+          <rect x="132" y="22" width="169.7" height="18" fill="#2d6e6e"/>
+          <rect x="132" y="61" width="170.1" height="18" fill="#5d9292"/>
+          <rect x="132" y="100" width="255.7" height="18" fill="#b03a2e"/>
+          <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#16212a">
+            <text x="309.7" y="35">0.8841</text>
+            <text x="310.1" y="74">0.8859</text>
+            <text x="395.7" y="113" fill="#b03a2e" font-weight="600">1.3316</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="note">
+      <b>At verification the comparison reverses.</b> Kamil et al. verify in
+      <span class="mono">0.8859&nbsp;ms</span>; corrected, ECLAS needs
+      <span class="mono">1.3316&nbsp;ms</span>, about 50 percent slower.
+      <b>At signing the correction favours the paper:</b> at <span class="mono">0.4421&nbsp;ms</span>
+      ECLAS becomes the cheapest signer in its own table, ahead of Cui et al. at
+      <span class="mono">0.4439&nbsp;ms</span>. The pairing-free instinct was right; the arithmetic
+      in Table 4 was not.
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-eyebrow="Three more" data-title="Three more findings">
+  <div>
+    <div class="eyebrow">Three more</div>
+    <h2>Three more things that do not check out</h2>
+  </div>
+  <div class="slide-body">
+    <div class="grid g3">
+      <div class="card"><span class="card-k">D2</span><span class="card-t">The scheme as printed does not run</span>
+        <span class="card-d">Equation (9) omits <span class="mono">Q_ID</span>, which equations (1) and (5) include, so honest aggregate signatures fail aggregate verification. Almost certainly a typesetting slip, and pinned as a regression test.</span></div>
+      <div class="card"><span class="card-k">T4</span><span class="card-t">Table 4 disagrees with itself</span>
+        <span class="card-d">Three of eighteen cells print a number that does not follow from the formula in the same cell.</span></div>
+      <div class="card"><span class="card-k">T5</span><span class="card-t">Communication is understated</span>
+        <span class="card-d"><span class="mono">ID_i = PID1 || PID2 || T_i</span> is charged as one group element. The real overhead is <span class="mono">208</span> bytes, not <span class="mono">184</span>.</span></div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Row of Table 4</th><th class="num">The formula gives</th><th class="num">The paper prints</th></tr></thead>
+        <tbody>
+          <tr><td>Horng et al., aggregate verify</td><td class="num">12.6330 + 4.8480n</td><td class="num now">12.6330 + 4.4198n</td></tr>
+          <tr><td>Cui et al., aggregate verify</td><td class="num">0.8840 + 4.8553n</td><td class="num now">6.2973n</td></tr>
+          <tr><td>Xiong et al., individual verify</td><td class="num">20.4642</td><td class="num now">19.2262</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      The Horng discrepancy is explicable: <span class="mono">4.4198 = TH + Te.sm</span>, so the
+      small-scalar constant was used where the formula specifies the full one. We could not
+      reconstruct the other two.
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-eyebrow="Reproduce" data-title="Reproduce">
+  <div>
+    <div class="eyebrow">Reproduce</div>
+    <h2>Everything reproduces from one command</h2>
+    <p class="sub">Python 3.8 or newer, no third-party packages, a few seconds.</p>
+  </div>
+  <div class="slide-body">
+    <div class="term"><span class="pr">$</span> cd code &amp;&amp; python3 run_all.py
+
+<span class="nt">STEP 1</span>  reference implementation correct   <span class="hl">ok, both curves</span>
+<span class="nt">STEP 2</span>  five attacks                       <span class="br">5 of 5 succeeded</span>
+<span class="nt">STEP 3</span>  corrected Tables 3, 4 and 5        <span class="br">3 of 18 rows inconsistent</span>
+<span class="nt">STEP 7</span>  test suite                         <span class="hl">OK (21 run, 7 ECLAS+ skipped)</span></div>
+    <div class="files">
+      <div><b>curve.py</b><span>EC arithmetic with operation counters</span></div>
+      <div><b>eclas.py</b><span>The paper's scheme, D1 to D7 documented</span></div>
+      <div><b>attacks.py</b><span>Five attacks, each with a verdict</span></div>
+      <div><b>cost_model.py</b><span>Corrected Tables 3, 4 and 5</span></div>
+      <div><b>tests.py</b><span>Every finding pinned as a test</span></div>
+      <div><b>figures.py</b><span>Redraws the cost figure</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-eyebrow="Next" data-title="ECLAS+">
+  <div>
+    <div class="eyebrow">Next</div>
+    <h2>ECLAS+, a repair rather than a replacement</h2>
+    <p class="sub">Four targeted changes. The architecture stays as the paper designed it.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid g4">
+      <div class="card"><span class="card-k">F1</span><span class="card-t">Bind the public key</span>
+        <span class="card-d">Put <span class="mono">vpk</span> inside the implicit certificate: <span class="mono">h0 = H2(ID || Q_ID || vpk)</span>. The cancellation becomes circular, and A1, A2 and A5 close.</span></div>
+      <div class="card"><span class="card-k">F2</span><span class="card-t">Move the randomness</span>
+        <span class="card-d">The pseudonym mask becomes the TRA's alone, so the vehicle cannot recompute it.</span></div>
+      <div class="card"><span class="card-k">F3</span><span class="card-t">Per-pseudonym keys</span>
+        <span class="card-d">Key material from one seed, so nothing repeats across a rotation.</span></div>
+      <div class="card"><span class="card-k">F4</span><span class="card-t">One consistent hash</span>
+        <span class="card-d">D2 resolved, and an aggregate that actually compresses.</span></div>
+    </div>
+    <div class="note">
+      <b>F1 adds one input to a hash that is already computed.</b> All five attacks close at zero
+      runtime cost, and aggregate verification comes out about five times faster per signature. A
+      scheme repairable this cheaply was mostly right: we change a binding, not the design.
+    </div>
+    <div class="card" style="border-left:2px solid var(--brass)">
+      <span class="attrib">The result in one sentence</span>
+      <p class="quote">The scheme never certifies the vehicle's public key, and the uncertified public
+      key is the term that cancels the KGC's contribution out of the verification equation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide title-slide" data-eyebrow="Thank you" data-title="Thank you">
+  <div class="kicker">Questions welcome</div>
+  <h1>Thank you</h1>
+  <div class="title-rule"></div>
+  <p class="sub">A good scheme with one missing binding, five attacks that follow from it,
+  and a repair that costs nothing. Everything here reproduces from one command.</p>
+  <div class="title-meta">
+   <div><span class="mk">Next</span>ECLAS+</div>
+  </div>
+  <div class="team">
+    <div class="team-mk">Team</div>
+    <div><b>Parv Shah</b></div>
+    <div><b>Jewel Joseph</b></div>
+    <div><b>Shubham Kumar</b></div>
+  </div>
+</section>
+
+</main>
+
+<div class="bar">
+  <button class="btn" id="prev" aria-label="Previous slide">&larr; Prev</button>
+  <button class="btn" id="next" aria-label="Next slide">Next &rarr;</button>
+  <div class="prog"><i id="progFill"></i></div>
+  <span class="count" id="count"></span>
+  <button class="btn" id="ovBtn" aria-label="Show all slides">All</button>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <h3 id="ovHead"></h3>
+  <div class="ov-grid" id="ovGrid"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total  = slides.length;
+  var i      = 0;
+  var railE  = document.getElementById('railEyebrow');
+  var railN  = document.getElementById('railNum');
+  var fill   = document.getElementById('progFill');
+  var count  = document.getElementById('count');
+  var ov     = document.getElementById('ov');
+  var ovGrid = document.getElementById('ovGrid');
+
+  document.getElementById('ovHead').textContent =
+    total + ' slides · press O or Escape to close';
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  function paintOverview(){
+    Array.prototype.forEach.call(ovGrid.children, function(el, k){
+      el.querySelector('.ov-n').classList.toggle('on-now', k === i);
+    });
+  }
+
+  function show(n, push){
+    i = Math.max(0, Math.min(total - 1, n));
+    slides.forEach(function(s, k){
+      s.hidden = (k !== i);
+      s.classList.toggle('on', k === i);
+    });
+    railE.textContent = slides[i].dataset.eyebrow || '';
+    railN.textContent = pad(i + 1) + ' / ' + total;
+    count.textContent = pad(i + 1) + ' / ' + total;
+    fill.style.width  = ((i + 1) / total * 100) + '%';
+    slides[i].scrollTop = 0;
+    if (push) { try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {} }
+    paintOverview();
+  }
+
+  slides.forEach(function(s, k){
+    var b = document.createElement('button');
+    b.className = 'ov-item';
+    b.type = 'button';
+    var n = document.createElement('span');
+    n.className = 'ov-n';
+    n.textContent = pad(k + 1);
+    var t = document.createElement('span');
+    t.className = 'ov-t';
+    t.textContent = s.dataset.title || ('Slide ' + (k + 1));
+    b.appendChild(n); b.appendChild(t);
+    b.addEventListener('click', function(){ ov.hidden = true; show(k, true); });
+    ovGrid.appendChild(b);
+  });
+
+  function toggleOverview(force){
+    ov.hidden = (typeof force === 'boolean') ? !force : !ov.hidden;
+  }
+
+  document.getElementById('prev').addEventListener('click', function(){ show(i - 1, true); });
+  document.getElementById('next').addEventListener('click', function(){ show(i + 1, true); });
+  document.getElementById('ovBtn').addEventListener('click', function(){ toggleOverview(); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (!ov.hidden) {
+      if (k === 'Escape' || k === 'o' || k === 'O') { e.preventDefault(); toggleOverview(false); }
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); show(i + 1, true); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(i - 1, true); }
+    else if (k === 'Home') { e.preventDefault(); show(0, true); }
+    else if (k === 'End') { e.preventDefault(); show(total - 1, true); }
+    else if (k === 'o' || k === 'O') { e.preventDefault(); toggleOverview(true); }
+    else if (k === 'f' || k === 'F') {
+      e.preventDefault();
+      if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
+      else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      }
+    }
+  });
+
+  var x0 = null, y0 = null;
+  document.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) show(i + (dx < 0 ? 1 : -1), true);
+    x0 = y0 = null;
+  }, {passive:true});
+
+  var m = /^#s(\d+)$/.exec(location.hash || '');
+  show(m ? parseInt(m[1], 10) - 1 : 0, false);
+})();
+</script>
+</body>
+</html>

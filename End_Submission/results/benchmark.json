@@ -1,0 +1,161 @@
+{
+  "platform": {
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "system": "Linux"
+  },
+  "note": "pure-Python arithmetic; relative comparison is the claim, not absolute deployability",
+  "curves": {
+    "secp160r1": {
+      "security_bits": 80,
+      "stage1_primitive_ms": {
+        "Te_m": 0.6323340003291378,
+        "Te_sm": 0.13726450015383307,
+        "Te_a": 0.046119059988996014,
+        "Th": 0.0015084887490957044
+      },
+      "stage2_validation": {
+        "ECLAS": {
+          "sign_measured_ms": 0.6455660004576202,
+          "sign_predicted_ms": 0.6338424890782335,
+          "sign_error_pct": 1.8495937999416385,
+          "verify_measured_ms": 2.0202265004627407,
+          "verify_predicted_ms": 2.038376158452593,
+          "verify_error_pct": -0.8903978745331388
+        },
+        "ECLAS+": {
+          "sign_measured_ms": 0.6415540001398767,
+          "sign_predicted_ms": 0.6338424890782335,
+          "sign_error_pct": 1.2166289250911102,
+          "verify_measured_ms": 2.025301500907517,
+          "verify_predicted_ms": 2.038376158452593,
+          "verify_error_pct": -0.6414251604571951
+        }
+      },
+      "stage3": null
+    },
+    "secp256r1": {
+      "security_bits": 128,
+      "stage1_primitive_ms": {
+        "Te_m": 1.4081640001677442,
+        "Te_sm": 0.2271055000164779,
+        "Te_a": 0.09667504000390181,
+        "Th": 0.00127801999951771
+      },
+      "stage2_validation": {
+        "ECLAS": {
+          "sign_measured_ms": 1.3981609999973443,
+          "sign_predicted_ms": 1.409442020167262,
+          "sign_error_pct": -0.80038909075372,
+          "verify_measured_ms": 4.498411999520613,
+          "verify_predicted_ms": 4.517073160513974,
+          "verify_error_pct": -0.41312505532315374
+        },
+        "ECLAS+": {
+          "sign_measured_ms": 1.408986000569712,
+          "sign_predicted_ms": 1.409442020167262,
+          "sign_error_pct": -0.032354619134735474,
+          "verify_measured_ms": 4.5410545008053305,
+          "verify_predicted_ms": 4.517073160513974,
+          "verify_error_pct": 0.5309044028994251
+        }
+      },
+      "stage3": {
+        "ECLAS individual (loop)": {
+          "n": [
+            1,
+            5,
+            10,
+            25,
+            50,
+            100,
+            200
+          ],
+          "ms": [
+            4.57471799927589,
+            25.038955000127316,
+            50.476028000048245,
+            117.00563599879388,
+            237.65619000005245,
+            485.51552900062234,
+            1006.4532710002823
+          ],
+          "slope_ms_per_sig": 5.019398038234972,
+          "intercept_ms": -5.123472278667407,
+          "r2": 0.9995679459589502
+        },
+        "ECLAS aggregate verify": {
+          "n": [
+            1,
+            5,
+            10,
+            25,
+            50,
+            100,
+            200
+          ],
+          "ms": [
+            4.638641999918036,
+            19.306161999338656,
+            37.2173739997379,
+            84.7133240004041,
+            169.24414499953855,
+            344.0925819995755,
+            744.2484059993149
+          ],
+          "slope_ms_per_sig": 3.690412561209319,
+          "intercept_ms": -5.641525205002267,
+          "r2": 0.9982971067042905
+        },
+        "ECLAS+ aggregate verify": {
+          "n": [
+            1,
+            5,
+            10,
+            25,
+            50,
+            100,
+            200
+          ],
+          "ms": [
+            4.637392999939038,
+            7.946375000756234,
+            11.706767001669505,
+            20.275060000130907,
+            37.626346998877125,
+            71.3499369994679,
+            150.7865360017604
+          ],
+          "slope_ms_per_sig": 0.7272331293631312,
+          "intercept_ms": 2.854323060230975,
+          "r2": 0.9980241973072003
+        },
+        "ECLAS+ batch verify": {
+          "n": [
+            1,
+            5,
+            10,
+            25,
+            50,
+            100,
+            200
+          ],
+          "ms": [
+            4.865106999204727,
+            8.154596000167658,
+            11.78450799852726,
+            20.89261099899886,
+            36.799180999878445,
+            69.91752000067208,
+            151.06632000060927
+          ],
+          "slope_ms_per_sig": 0.7252032774507545,
+          "intercept_ms": 2.8464802164019005,
+          "r2": 0.996833324499105
+        }
+      }
+    }
+  },
+  "method": "stages 1+2 interleaved: 60 rounds x 8 quantities, rotating order, median; Te.a batched x25, Th = scheme H2 batched x400"
+}

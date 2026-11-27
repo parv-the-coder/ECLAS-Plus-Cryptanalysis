@@ -1,0 +1,49 @@
+  benchmarking secp160r1 (stages 1+2 interleaved, 60 rounds) ...
+  benchmarking secp256r1 (stages 1+2 interleaved, 60 rounds) ...
+    n=1    done
+    n=5    done
+    n=10   done
+    n=25   done
+    n=50   done
+    n=100  done
+    n=200  done
+
+  wrote results/benchmark.json
+  wrote results/fig1_verification_vs_n.png
+  wrote results/fig2_cost_model_corrected.png
+  wrote results/fig3_aggregate_analytical.png
+
+MEASURED PERFORMANCE (pure-Python reference implementation)
+
+platform: Linux x86_64, Python 3.12.3
+method:   stages 1+2 interleaved: 60 rounds x 8 quantities, rotating order, median; Te.a batched x25, Th = scheme H2 batched x400
+
+secp160r1  (80-bit security)
+  primitives:  Te.m 0.632 ms   Te.sm 0.137 ms   Te.a 0.0461 ms   Th 0.00151 ms
+
+            sign meas  sign pred     err   ver meas   ver pred     err
+  ECLAS         0.646      0.634    1.8%      2.020      2.038   -0.9%
+  ECLAS+        0.642      0.634    1.2%      2.025      2.038   -0.6%
+  worst gap between the analytical model and measurement on this curve: 1.8%
+  (the model is sign = Te.m + Th, verify = 3Te.m + 3Te.a + 2Th; agreement is
+   what licenses the corrected operation counts of Table 4)
+
+secp256r1  (128-bit security)
+  primitives:  Te.m 1.408 ms   Te.sm 0.227 ms   Te.a 0.0967 ms   Th 0.00128 ms
+
+            sign meas  sign pred     err   ver meas   ver pred     err
+  ECLAS         1.398      1.409   -0.8%      4.498      4.517   -0.4%
+  ECLAS+        1.409      1.409   -0.0%      4.541      4.517    0.5%
+  worst gap between the analytical model and measurement on this curve: 0.8%
+  (the model is sign = Te.m + Th, verify = 3Te.m + 3Te.a + 2Th; agreement is
+   what licenses the corrected operation counts of Table 4)
+
+  verification cost against n (linear fit):
+    strategy                      ms/signature   intercept     R^2
+    ECLAS individual (loop)              5.019       -5.12  0.9996
+    ECLAS aggregate verify               3.690       -5.64  0.9983
+    ECLAS+ aggregate verify              0.727        2.85  0.9980
+    ECLAS+ batch verify                  0.725        2.85  0.9968
+
+  ECLAS+ aggregate verification is 5.07x faster per signature than ECLAS, while fixing five security flaws.
+

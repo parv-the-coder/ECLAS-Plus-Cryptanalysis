@@ -1,0 +1,42 @@
+Attacks of attacks.py re-run against ECLAS+ (this work)
+Curve: secp256r1 (128-bit security)
+
+  [BLOCKED     ] A1/A2  Universal forgery and targeted framing
+                  Binding vpk into h0 = H2(ID || Q_ID || vpk) makes the cancellation
+                  circular: choosing vpk requires h0 and computing h0 requires vpk. The
+                  one-shot construction is rejected. A brute-force fixed-point search found
+                  0 collisions in 2000 attempts (3.2 s); the per-attempt success probability
+                  is 1/q = 2^-256, so an attacker needs about 2^255 attempts on average.
+
+  [BLOCKED     ] A3  Pseudo-identity binding failure
+                  Two changes, two effects. F2 moves the pseudonym randomness to the TRA, so
+                  beta*PID1 = u*Tpub is a value the vehicle cannot compute from anything it
+                  holds (trapdoor held by vehicle: False); Section 5.2's anonymity argument
+                  becomes true as written, and compromising an OBU no longer hands over a
+                  de-anonymisation trapdoor for its own pseudonyms. Tracing still works from
+                  beta alone (True). F1 closes the framing use: an attacker may still
+                  fabricate a pseudonym that decodes to a chosen victim, but it carries no
+                  valid partial private key and cannot produce an accepted message (rogue
+                  identity usable: False), so it never reaches a verifier and is never
+                  traced.
+
+  [BLOCKED     ] A4  Unlinkability failure
+                  With per-pseudonym key material (F3) no field repeats across a pseudonym
+                  change. The strongest cluster an eavesdropper can build contains 5
+                  messages, which is exactly the 5 messages sent under a single pseudonym;
+                  linkage across the 4 pseudonyms of a vehicle is gone. Storage cost: the
+                  OBU keeps one 32-byte seed and derives x_i on demand.
+
+  [BLOCKED     ] A5  Aggregate coalition forgery
+                  The cancellation vpk_2 = w*P - A_1 - Q_2 - h_20*Ppub is circular once h_20
+                  depends on vpk_2, so a malicious participant can no longer subtract an
+                  honest vehicle's term out of the sum (0 collisions in 1500 attempts).
+                  Separately, batch verification now applies independent randomisers d_i in
+                  [1, 2^16], so a tampered message cannot be masked by the others (batch
+                  rejects tampering: True).
+
+  [BLOCKED     ] OK  ECLAS+ still accepts honest traffic and still traces
+                  individual: True, aggregate: True, batch: True, conditional traceability
+                  by the TRA: True
+
+5 of 5 checks passed.

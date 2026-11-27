@@ -1,0 +1,45 @@
+Attacks on ECLAS (Vallent et al., Sensors 2021)
+Curve: secp256r1 (128-bit security)
+
+  [BROKEN ] A1  Universal forgery by public key substitution
+            violates: message authentication (SF-1), non-repudiation, Sybil resistance
+            An outsider with no registration, no partial private key and no master key
+            produced a message that passes equation (6). The pseudo-identity was
+            invented outright: nothing in the scheme lets a verifier check that the
+            TRA ever issued it, so the attacker can mint unlimited identities (Sybil).
+            forgery produced in 11.76 ms
+
+  [BROKEN ] A2  Targeted impersonation of an existing vehicle (framing)
+            violates: impersonation resistance (SF-6), traceability (SF-3), non-repudiation
+            The attacker replayed the victim's own ID and Q_ID with a substituted vpk.
+            Verification passes and the TRA's trace returns b'MH12AB1234', which is
+            the victim's real identity. A fraudulent vehicle-to-grid transaction is
+            therefore attributed to an innocent party, and the victim cannot repudiate
+            it.
+
+  [BROKEN ] A3  Pseudo-identity binding failure (forged traceability)
+            violates: traceability (SF-3), accountability, the Section 5.2 anonymity argument
+            beta*PID1 = k*Tpub, so the vehicle computes the TRA's mask itself (masks
+            equal: True). PID2 therefore authenticates nothing. A self-minted
+            pseudo-identity traces to b'KA05XY9999', an arbitrary chosen victim, and
+            combined with A1 it produces accepted messages. Section 5.2's anonymity
+            argument is false for the pseudonym's own holder.
+
+  [BROKEN ] A4  Unlinkability failure (static long-term public key)
+            violates: unlinkability (SF-4), which Table 2 claims ECLAS satisfies
+            100 messages were captured across 20 distinct pseudo-identities belonging
+            to 5 vehicles. Clustering on the plaintext vpk field alone recovers
+            exactly 5 groups, each containing one vehicle and nothing else: a passive
+            roadside eavesdropper links every message of a vehicle across all
+            pseudonym changes, with no computation and no keys.
+
+  [BROKEN ] A5  Aggregate coalition forgery
+            violates: aggregate unforgeability, the whole point of the RSU aggregation step
+            The forged aggregate carries the honest vehicle's genuine ID, Q_ID and
+            vpk, all unmodified, next to a message it never signed, and the RSU
+            accepts it. Only the sum of the S_i is checked and the attacker's freely
+            chosen vpk_2 cancels the honest term out of that sum. Because a true
+            aggregate transmits no individual S_i, the small-exponent randomiser test
+            cannot be retrofitted here; the fix has to be structural.
+
+5 of 5 attacks succeeded.

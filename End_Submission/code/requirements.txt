@@ -1,0 +1,4 @@
+# Core code has NO third-party dependencies (Python 3.8+, standard library).
+# matplotlib is needed ONLY to regenerate the figures in ../results/.
+# The figures are already committed, so this is optional.
+matplotlib>=3.5

@@ -1,0 +1,37 @@
+test_A1_universal_forgery (tests.TestAttacks.test_A1_universal_forgery) ... ok
+test_A2_targeted_framing (tests.TestAttacks.test_A2_targeted_framing) ... ok
+test_A3_pseudonym_binding (tests.TestAttacks.test_A3_pseudonym_binding) ... ok
+test_A4_unlinkability (tests.TestAttacks.test_A4_unlinkability) ... ok
+test_A5_aggregate_coalition (tests.TestAttacks.test_A5_aggregate_coalition) ... ok
+test_forgery_needs_no_registration (tests.TestAttacks.test_forgery_needs_no_registration)
+The forger touches no secret of the system. ... ok
+test_arithmetic (tests.TestCurve.test_arithmetic) ... ok
+test_compression_saves_space (tests.TestCurve.test_compression_saves_space) ... ok
+test_generator_order (tests.TestCurve.test_generator_order) ... ok
+test_msm_matches_naive (tests.TestCurve.test_msm_matches_naive) ... ok
+test_aggregate_verify (tests.TestECLASCorrectness.test_aggregate_verify) ... ok
+test_conditional_traceability (tests.TestECLASCorrectness.test_conditional_traceability) ... ok
+test_partial_key_check_equation (tests.TestECLASCorrectness.test_partial_key_check_equation) ... ok
+test_sign_then_individual_verify (tests.TestECLASCorrectness.test_sign_then_individual_verify) ... ok
+test_verify_rejects_modified_message (tests.TestECLASCorrectness.test_verify_rejects_modified_message) ... ok
+test_works_on_both_curves (tests.TestECLASCorrectness.test_works_on_both_curves) ... ok
+test_aggregate_and_batch (tests.TestECLASPlus.test_aggregate_and_batch) ... skipped 'eclas_plus not present in this folder'
+test_all_attacks_blocked (tests.TestECLASPlus.test_all_attacks_blocked) ... skipped 'eclas_plus not present in this folder'
+test_batch_catches_one_bad_signature (tests.TestECLASPlus.test_batch_catches_one_bad_signature) ... skipped 'eclas_plus not present in this folder'
+test_pseudonyms_share_no_public_value (tests.TestECLASPlus.test_pseudonyms_share_no_public_value) ... skipped 'eclas_plus not present in this folder'
+test_sign_verify (tests.TestECLASPlus.test_sign_verify) ... skipped 'eclas_plus not present in this folder'
+test_signing_cost_unchanged (tests.TestECLASPlus.test_signing_cost_unchanged) ... skipped 'eclas_plus not present in this folder'
+test_traceability_preserved (tests.TestECLASPlus.test_traceability_preserved) ... skipped 'eclas_plus not present in this folder'
+test_D2_equation_9_rejects_honest_aggregate (tests.TestPaperDefects.test_D2_equation_9_rejects_honest_aggregate)
+Equation (9) omits Q_ID that equations (1) and (5) include. ... ok
+test_communication_overhead_exceeds_184_bytes (tests.TestPaperDefects.test_communication_overhead_exceeds_184_bytes) ... ok
+test_individual_verify_uses_three_scalar_multiplications (tests.TestPaperDefects.test_individual_verify_uses_three_scalar_multiplications)
+Table 4 charges 2 Te.m + 1 Th; equation (6) needs 3 Te.m, 3 Te.a, ... ok
+test_signing_uses_one_scalar_multiplication (tests.TestPaperDefects.test_signing_uses_one_scalar_multiplication)
+Table 4 charges 2 Te.m for signing; the algorithm performs 1. ... ok
+test_table4_rows_are_internally_inconsistent (tests.TestPaperDefects.test_table4_rows_are_internally_inconsistent) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 1.116s
+
+OK (skipped=7)

@@ -1,0 +1,73 @@
+============================================================================================
+RE-DERIVATION OF THE PERFORMANCE CLAIMS OF VALLENT ET AL. (Sensors 2021, 21, 2900)
+============================================================================================
+
+CHECK 1 -- Table 4: does each printed number follow from its printed formula?
+
+Scheme               Phase               formula gives          paper prints           ok
+--------------------------------------------------------------------------------------------
+Horng et al. [27]    Message signing     1.3260                 1.3260                 yes
+Horng et al. [27]    Individual verify   17.4810                17.4810                yes
+Horng et al. [27]    Aggregate verify    12.6330 + 4.8480n      12.6330 + 4.4198n      NO
+Cui et al. [13]      Message signing     0.4439                 0.4439                 yes
+Cui et al. [13]      Individual verify   1.3298                 1.3298                 yes
+Cui et al. [13]      Aggregate verify    0.8840 + 4.8553n       6.2973n                NO
+Xiong et al. [55]    Message signing     5.1413                 5.1413                 yes
+Xiong et al. [55]    Individual verify   20.4642                19.2262                NO
+Xiong et al. [55]    Aggregate verify    12.6330 + 7.8312n      12.6330 + 7.8312n      yes
+Tzeng et al. [2]     Message signing     9.5330                 9.5330                 yes
+Tzeng et al. [2]     Individual verify   10.1310                10.1310                yes
+Tzeng et al. [2]     Aggregate verify    10.1310n               10.1310n               yes
+Kamil et al. [23]    Message signing     1.3299                 1.3297                 yes
+Kamil et al. [23]    Individual verify   0.8859                 0.8859                 yes
+Kamil et al. [23]    Aggregate verify    0.8859n                0.8859n                yes
+ECLAS (this paper)   Message signing     0.8841                 0.8841                 yes
+ECLAS (this paper)   Individual verify   0.8841                 0.8841                 yes
+ECLAS (this paper)   Aggregate verify    0.8841n                0.8841n                yes
+
+3 of 18 rows are internally inconsistent (the number printed does not follow from the formula printed).
+
+
+============================================================================================
+
+CHECK 2 -- what the ECLAS equations actually cost
+
+Operation counts obtained by instrumenting the reference implementation:
+    sign             {'Te_m': 1, 'Th': 1}
+    individual       {'Te_m': 3, 'Te_a': 3, 'Th': 2}
+    aggregate_n10    {'Te_m': 21, 'Te_a': 39, 'Th': 20}
+
+Phase               paper Table 4              actual                             paper        actual      
+----------------------------------------------------------------------------------------------------------
+Message signing     2Te.m + Th                 Te.m + Th                          0.8841       0.4421      
+Individual verify   2Te.m + Th                 3Te.m + 3Te.a + 2Th                0.8841       1.3316      
+Aggregate verify    2nTe.m + nTh               (2n+1)Te.m + (4n-1)Te.a + 2nTh     0.8841n      0.4402 + 0.8914n
+
+Consequences:
+  * Signing is OVERSTATED. Sign performs exactly one scalar multiplication (R_i = r_i*P); the rest is arithmetic mod q, which Section 5.3 says is not counted. Paper 0.8841 ms, actual 0.4421 ms.
+  * Individual verification is UNDERSTATED. Equation (6) has three scalar multiplications (S_i*P, h_i*R_i, h_i0*Ppub), three point additions and two hashes. Paper 0.8841 ms, actual 1.3316 ms.
+  * The headline comparison therefore reverses: Kamil et al. [23] individual verify is 0.8859 ms against ECLAS at 1.3316 ms, so ECLAS is about 50% SLOWER, not faster.
+
+  * Aggregate verification, folded (sum the h_i0 scalars mod q before one scalar multiplication by Ppub): (n+2)Te.m + 3nTe.a + 2nTh = 0.8840 + 0.4476n ms, about half the paper's own claimed slope. At n=200 that is 90.4 ms against the paper's 176.8 ms.
+
+============================================================================================
+
+CHECK 3 -- Table 5: communication overhead of one broadcast
+
+The broadcast tuple is (ID_i, Q_ID_i, vpk_i, M_i, t_i, sigma_i) with
+sigma_i = (R_i, S_i), and Section 4 defines ID_i = PID1 || PID2 || T_i.
+
+  paper's count      4 x |G| + |Zq| + |ts| = 4x40 + 20 + 4 = 184 bytes
+                     (this charges ID_i as a single group element)
+  ID_i really is     |G| + |hash| + |ts| = 40 + 20 + 4 = 64 bytes
+  corrected count    64 + 3x40 + 20 + 4 = 208 bytes
+  understated by     24 bytes per message (13%)
+
+  with point compression (never considered by the paper): 132 bytes,
+  a 37% reduction on a bandwidth-constrained IEEE 802.11p channel.
+
+  cross-check against the implementation at secp160r1: 216 bytes uncompressed, 140 compressed
+  (small differences from the analytical figures come from the 161-bit group order of secp160r1, which needs 21 rather than 20 bytes for a scalar).
+
+Aggregation saves nothing in the paper as written. Equation (7) emits every (R_i, S_i), and Table 5 duly reports 184n bytes for n messages. A real aggregate (R_1..R_n, S) would cost 208n - 20(n-1) bytes, saving 20 bytes per signature on the RSU's onward broadcast.
+

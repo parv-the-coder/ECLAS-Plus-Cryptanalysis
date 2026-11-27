@@ -1,0 +1,14 @@
+secp160r1:
+  partial private key check   : True
+  individual verify           : True
+  aggregate verify (corrected): True
+  aggregate verify as Eq.(9)  : False   <-- defect D2, honest signatures rejected
+  TRA trace recovers RID      : True
+
+secp256r1:
+  partial private key check   : True
+  individual verify           : True
+  aggregate verify (corrected): True
+  aggregate verify as Eq.(9)  : False   <-- defect D2, honest signatures rejected
+  TRA trace recovers RID      : True
+

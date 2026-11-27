@@ -1,0 +1,9 @@
+# The mid-semester code has NO third-party dependencies.
+# Python 3.8 or newer, standard library only.
+#
+# Verify with:   python3 --version
+# Run with:      python3 run_all.py
+#
+# Optional, and only to redraw the report figure:
+#     matplotlib      (run_all.py skips the redraw if it is absent;
+#                      the committed PNG in ../results/ is the same file)
