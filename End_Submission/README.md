@@ -36,8 +36,6 @@ needed only to regenerate the figures, which are already committed. Full run tak
 ```
 End_Submission/
   README.md                     this document
-  EXPLAINED.md                  the whole project in very simple English
-  PRESENTING.md                 speaker script for the talk, split across 3 presenters
   report/
     End_Report.md               the formal submission report, source
     End_Report.pdf              the formal submission report, for printing
@@ -610,20 +608,7 @@ $ python3 verify_fixes.py
 
 ---
 
-## 12. Division of work
-
-| Member | Owns | Should be able to defend in the viva |
-|--------|------|--------------------------------------|
-| A, cryptanalysis and proofs | Sections 4, 5, 6, 9; `attacks.py`, `verify_fixes.py` | why `vpk` cancels the KGC term; why F1 makes it circular; the difference between the reduction in 9.2 and the argument in 9.4, and why we did not claim the stronger one |
-| B, implementation | Sections 8, 11; `curve.py`, `eclas.py`, `eclas_plus.py`, `tests.py` | why we instrument instead of hand-counting; why P1 gives 2x analytically but P2 gives about 5x measured; the seven deviations D1-D7 |
-| C, evaluation and writing | Sections 7, 10; `cost_model.py`, `benchmark.py`; both reports and decks | the corrected Tables 2, 4, 5; why the Kamil comparison reverses; the throughput result in 10.6; why absolute Python timings are not the claim |
-
-Everyone should be able to state the root cause in Section 4 from memory. It is one
-sentence and it carries the whole project.
-
----
-
-## 13. Limitations and further work
+## 12. Limitations and further work
 
 Stated honestly, because a project that claims no limitations invites the examiner to
 find them.
@@ -661,7 +646,7 @@ find them.
 
 ---
 
-## 14. Conclusion
+## 13. Conclusion
 
 ECLAS is universally forgeable by an unregistered outsider at the cost of three scalar
 multiplications, and four further security properties fail with it. The proof admits
@@ -682,7 +667,7 @@ input and fixes everything.**
 
 ---
 
-## 15. References
+## 14. References
 
 [1] T. F. Vallent, D. Hanyurwimfura, C. Mikeka. Efficient Certificate-Less Aggregate
 Signature Scheme with Conditional Privacy-Preservation for Vehicular Ad Hoc Networks

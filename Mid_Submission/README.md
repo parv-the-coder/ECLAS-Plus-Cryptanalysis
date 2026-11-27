@@ -16,8 +16,7 @@ we did, what we found, and how to reproduce every claim. It is written so that a
 who has never seen the paper can follow it end to end.
 
 If you only have five minutes, read Section 2 (Summary of findings) and Section 6.1 (the
-root cause). If cryptography is not your field, read `EXPLAINED.md` first: it covers the
-same ground with no background assumed.
+root cause).
 
 **What this work claims, and what it does not.** The scheme is universally forgeable, and
 we demonstrate that with running code. That is not a claim that the design is unsound. Its
@@ -47,8 +46,6 @@ Mid_Submission/
   report/
     Mid_Report.md               the formal submission report, source
     Mid_Report.pdf              the formal submission report, for printing
-  EXPLAINED.md                  plain-language explanation, no background assumed
-  PRESENTING.md                 speaker guide for the deck
   presentation/
     Mid_Presentation.html       the mid-semester slide deck (current, 16 slides)
     Mid_Presentation.pptx       earlier 14-slide version of the same deck
@@ -620,20 +617,7 @@ $ python3 attacks.py
 
 ---
 
-## 11. Division of work
-
-| Member | Owns | Should be able to defend in the viva |
-|--------|------|--------------------------------------|
-| A, cryptanalysis | Sections 4, 6, 7; `attacks.py` | why `vpk` cancels the KGC term; why there is no circularity; what a Type-1 adversary is allowed to do and why the paper's model is too weak |
-| B, implementation | Sections 5, 10; `curve.py`, `eclas.py`, `tests.py` | why we instrument rather than hand-count; why Jacobian coordinates; the seven deviations D1 to D7 and why each choice is minimal |
-| C, analysis and writing | Sections 2, 3, 8, 9; `cost_model.py`; report and deck | the corrected Tables 2, 4 and 5; why the Kamil comparison reverses; why 80-bit security is obsolete |
-
-Everyone should be able to state the root cause in Section 6.1 from memory. It is one
-sentence and it carries the whole project.
-
----
-
-## 12. What comes next (end-semester)
+## 11. What comes next (end-semester)
 
 1. **ECLAS+**, a repaired scheme. Four targeted changes: bind `vpk` into the KGC's
    implicit certificate; move the pseudonym randomness to the TRA; per-pseudonym key
@@ -647,7 +631,7 @@ sentence and it carries the whole project.
 
 ---
 
-## 13. References
+## 12. References
 
 1. T. F. Vallent, D. Hanyurwimfura, C. Mikeka. "Efficient Certificate-Less Aggregate
    Signature Scheme with Conditional Privacy-Preservation for Vehicular Ad Hoc Networks

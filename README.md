@@ -29,7 +29,6 @@ Each folder contains:
 | `README.md` | the complete A-to-Z account: the paper, the method, every finding, how to reproduce |
 | `report/` | the formal report, as Markdown source and as a PDF |
 | `presentation/` | the slide deck (HTML, plus a .pptx) |
-| `EXPLAINED.md`, `PRESENTING.md` | plain-English guide, and the speaker script |
 | `code/` | everything, runnable with one command, pure Python standard library |
 | `results/` | the output of that command, already committed |
 
@@ -97,16 +96,3 @@ $ python3 attacks.py
 $ python3 verify_fixes.py
   5 of 5 checks passed.
 ```
-
----
-
-## Division of work
-
-| Member | Owns |
-|--------|------|
-| A | cryptanalysis and the security argument: `attacks.py`, `verify_fixes.py` |
-| B | implementation: `curve.py`, `eclas.py`, `eclas_plus.py`, `tests.py` |
-| C | evaluation and writing: `cost_model.py`, `benchmark.py`, both reports and decks |
-
-Each folder's `README.md` ends with a table of what each member should be able to defend
-in a viva. Everyone should be able to state the root cause above from memory.
